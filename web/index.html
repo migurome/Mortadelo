@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuestros Olé! de Mortadelo y Filemón</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --tinta: #1b1b1f; --papel: #fff8e3; --rojo: #c8181e; --amarillo: #ffd21f; --gris: #6a6459; --verde: #1c7a3d; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--tinta); background: var(--papel); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, select, label { cursor: pointer; }
+  :focus-visible { outline: 3px solid #1660c4; outline-offset: 2px; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--amarillo); border-bottom: 3px solid var(--tinta); padding: 6px 20px; font-size: .875rem; }
+  h1 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+  h1 span { color: var(--rojo); }
+  h1 small { font-size: .8rem; font-weight: 600; }
+  .cabecera, .filtros, nav, .botones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cabecera { gap: 6px 16px; min-height: 32px; }
+  nav { gap: 6px 16px; margin-top: 6px; }
+  nav h2 { margin: 0; font-size: inherit; }
+  nav > :last-child { margin-left: auto; }
+  nav button, .filtros input, .filtros select { background: #fff; border: 2px solid var(--tinta); border-radius: 6px; padding: 3px 8px; }
+  nav button[aria-pressed=true] { background: var(--rojo); color: #fff; }
+  nav small { opacity: .85; font-variant-numeric: tabular-nums; }
+  .filtros { flex: 1 1 530px; justify-content: end; }
+  .filtros input { flex: 1 1 150px; min-width: 0; max-width: 360px; }
+  .filtros select { max-width: 170px; }
+  #cuenta { font-weight: 600; }
+  #aviso { background: var(--rojo); color: #fff; padding: 10px 20px; font-weight: 600; }
+  #rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 16px; padding: 20px; }
+  .tebeo { display: flex; flex-direction: column; min-width: 0; }
+  .abrir { border: 0; padding: 0; background: none; text-align: left; flex: 1; display: flex; flex-direction: column; }
+  .cubierta { display: grid; place-items: center; width: 100%; aspect-ratio: 7 / 10; background: #e9dfc2; border: 2px solid var(--tinta); border-radius: 4px; overflow: hidden; text-align: center; color: var(--gris); font-size: .85rem; }
+  .cubierta img { width: 100%; height: 100%; object-fit: cover; }
+  .falta .cubierta img { filter: grayscale(1); opacity: .5; }
+  .raro .cubierta { border: 0; border-radius: 0; padding: 9%; background: #f5a300; clip-path: polygon(0% 0%, 8.333% 5%, 16.67% 0%, 25% 5%, 33.33% 0%, 41.67% 5%, 50% 0%, 58.33% 5%, 66.67% 0%, 75% 5%, 83.33% 0%, 91.67% 5%, 100% 0%, 93% 5.556%, 100% 11.11%, 93% 16.67%, 100% 22.22%, 93% 27.78%, 100% 33.33%, 93% 38.89%, 100% 44.44%, 93% 50%, 100% 55.56%, 93% 61.11%, 100% 66.67%, 93% 72.22%, 100% 77.78%, 93% 83.33%, 100% 88.89%, 93% 94.44%, 100% 100%, 91.67% 95%, 83.33% 100%, 75% 95%, 66.67% 100%, 58.33% 95%, 50% 100%, 41.67% 95%, 33.33% 100%, 25% 95%, 16.67% 100%, 8.333% 95%, 0% 100%, 7% 94.44%, 0% 88.89%, 7% 83.33%, 0% 77.78%, 7% 72.22%, 0% 66.67%, 7% 61.11%, 0% 55.56%, 7% 50%, 0% 44.44%, 7% 38.89%, 0% 33.33%, 7% 27.78%, 0% 22.22%, 7% 16.67%, 0% 11.11%, 7% 5.556%); }
+  .raro .cubierta img { border: 2px solid var(--tinta); }
+  .falta.raro .cubierta img { opacity: 1; filter: grayscale(1) contrast(.5) brightness(1.35); }
+  .precio { font-size: .9rem; font-weight: 700; }
+  .estrella { color: #8a4b00; font-size: .85rem; font-weight: 700; }
+  .abrir:hover .cubierta { box-shadow: 4px 4px 0 var(--tinta); }
+  .num { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; margin-top: 6px; font-weight: 700; }
+  .num i { font-style: normal; font-weight: 600; font-size: .85rem; color: var(--verde); }
+  .tit { font-size: .9rem; overflow-wrap: anywhere; }
+  .tener { margin-top: 6px; padding: 5px; border: 2px solid var(--tinta); border-radius: 6px; background: #fff; }
+  .tener[aria-pressed=true] { background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 700; }
+  .vacio { grid-column: 1 / -1; color: var(--gris); }
+  .nuevo { justify-self: start; }
+  .nuevo, .fila, .editar { grid-column: 1 / -1; }
+  .nuevo, .fila, .editar input, .editar button { background: #fff; border: 2px solid var(--tinta); border-radius: 6px; padding: 6px 12px; }
+  .fila { display: flex; flex-wrap: wrap; gap: 2px 24px; align-items: baseline; text-align: left; padding: 10px 14px; font-variant-numeric: tabular-nums; }
+  .fila strong { flex: 1 1 200px; font-size: 1.1rem; overflow-wrap: anywhere; }
+  .fila[aria-expanded=true] { background: var(--amarillo); }
+  .fila .ahorro { font-weight: 700; color: var(--verde); }
+  .fila .caro { font-weight: 700; color: var(--rojo); }
+  .editar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }
+  .editar input { display: block; }
+  .guia { grid-column: 1 / -1; max-width: 75ch; }
+  .guia h2 { margin: 28px 0 6px; font-size: 1.2rem; }
+  .guia h2:first-child { margin-top: 0; }
+  .guia li { margin: 4px 0; }
+  .guia table { border-collapse: collapse; background: #fff; font-variant-numeric: tabular-nums; }
+  .guia th, .guia td { border: 1px solid var(--tinta); padding: 5px 12px; text-align: left; }
+  .guia th { background: var(--amarillo); }
+  .logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+  .logos figure { margin: 0; }
+  .logos span { display: block; height: 130px; border: 2px solid var(--tinta); border-radius: 4px; background: 0 0 / 230% no-repeat; }
+  .logos figcaption { margin-top: 4px; font-size: .9rem; }
+  dialog { width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 3px solid var(--tinta); border-radius: 10px; padding: 20px; background: var(--papel); color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+  .ficha { display: grid; grid-template-columns: 240px 1fr; gap: 24px; }
+  .ficha h2 { margin: 0 90px 2px 0; font-size: 1.25rem; }
+  .ficha p { margin: 0 0 12px; color: var(--gris); }
+  .ficha .tener { width: 100%; }
+  .subir { display: block; margin-top: 10px; font-size: .9rem; }
+  .subir input { width: 100%; }
+  details { margin-top: 14px; font-size: .9rem; }
+  summary { font-weight: 700; cursor: pointer; }
+  details h3 { margin: 10px 0 2px; font-size: .9rem; }
+  details ul { margin: 0; padding: 0; list-style: none; }
+  details li label { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; }
+  .nuestra { display: block; margin-top: 12px; font-size: .9rem; font-weight: 700; }
+  .nuestra select { display: block; width: 100%; margin-top: 4px; padding: 5px; }
+  .ficha details p { margin: 6px 0 0; }
+  fieldset { border: 0; border-top: 1px solid #d8cba3; margin: 0; padding: 8px 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; }
+  legend { float: left; padding: 0; font-weight: 600; }
+  legend small { display: block; font-weight: 400; color: var(--gris); }
+  .niveles { display: flex; }
+  .niveles label { border: 1px solid var(--tinta); margin-left: -1px; padding: 4px 8px; font-size: .85rem; background: #fff; }
+  .niveles input { position: absolute; opacity: 0; }
+  .niveles label:has(:checked) { background: var(--tinta); color: #fff; }
+  .niveles label:has(:focus-visible) { outline: 3px solid #1660c4; z-index: 1; }
+  .global { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; border-top: 3px solid var(--tinta); padding: 12px 0; }
+  .global strong { font-size: 1.2rem; }
+  textarea { width: 100%; min-height: 70px; border: 2px solid var(--tinta); border-radius: 6px; padding: 8px; background: #fff; }
+  .cerrar { position: absolute; top: 16px; right: 16px; background: #fff; border: 2px solid var(--tinta); border-radius: 6px; padding: 4px 12px; }
+  :disabled { cursor: default; }
+  @media (max-width: 700px), (max-height: 500px) {
+    /* La cabecera se deshace para que al bajar solo se quede fijo el buscador. */
+    body { display: flex; flex-direction: column; }
+    header, .cabecera, nav .botones { display: contents; }
+    h1, nav, .filtros { background: var(--amarillo); padding: 6px 12px; }
+    h1 { order: -3; font-size: 1.05rem; }
+    nav { order: -2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; font-size: .8rem; }
+    nav h2 { display: none; }
+    nav button { min-height: 42px; padding: 3px 4px; }
+    .filtros { order: -1; flex: none; flex-wrap: nowrap; position: sticky; top: 0; z-index: 1; border-bottom: 3px solid var(--tinta); font-size: .85rem; }
+    .filtros input, .filtros select { min-height: 40px; font-size: 1rem; } /* con menos de 16px el iPhone hace zoom al escribir */
+    .filtros select { max-width: 34%; }
+    #cuenta { flex: none; }
+    #rejilla { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px 10px; padding: 12px; }
+    .tit { font-size: .8rem; line-height: 1.25; }
+    .tener { min-height: 38px; overflow-wrap: anywhere; }
+    dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; padding: 12px; }
+    .cerrar { position: sticky; top: 0; right: auto; z-index: 1; display: block; margin-left: auto; min-height: 42px; }
+    .ficha { grid-template-columns: 1fr; gap: 12px; }
+    .ficha > :last-child { order: -1; }
+    .ficha h2 { margin-right: 0; }
+    .ficha .cubierta { max-width: 220px; margin: 0 auto; }
+    details li label { padding: 6px 0; }
+    fieldset { grid-template-columns: 1fr; }
+    .logos { grid-template-columns: 1fr 1fr; }
+    .guia th, .guia td { padding: 5px 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <!-- Súbela con cada cambio de la web o del servidor: la ventana negra también la lee de aquí. -->
+  <div class="cabecera">
+    <h1>Nuestros <span>Olé!</span> de Mortadelo y Filemón <small id="version">v1.6</small></h1>
+    <div class="filtros">
+      <input id="buscar" type="search" placeholder="Buscar por título o número" aria-label="Buscar por título o número">
+      <select id="filtro" aria-label="Mostrar">
+        <option value="">Todos</option><option value="tengo">Los que tenemos</option><option value="falta">Los que faltan</option><option value="raro">★ Los raros</option>
+      </select>
+      <select id="lote" aria-label="Lote al que añadir tebeos" hidden></select>
+      <span id="cuenta" role="status"></span>
+    </div>
+  </div>
+  <nav id="pestanas" aria-label="Colecciones"></nav>
+</header>
+<div id="aviso" role="alert" hidden></div>
+<main id="rejilla"></main>
+<dialog id="dialogo" aria-labelledby="ficha-titulo"></dialog>
+<template id="guia">
+  <article class="guia">
+    <h2>1. ¿De qué etapa es? Mira el logo</h2>
+    <div class="logos">
+      <figure><span style="background-image: url(portadas/bru-83.jpg)"></span><figcaption><b>Bruguera, 1971-86, y Ediciones B, 1987-92.</b> Recuadro «colección Olé!» con una cara en la O.</figcaption></figure>
+      <figure><span style="background-image: url(portadas/b1-195-M-85.jpg); background-position: 100% 100%"></span><figcaption><b>Ediciones B, 1987-92.</b> Muchos llevan además este logo abajo, en círculo o en recuadro. Si falta, mira el número de la contraportada: los de B llevan letra (111-M.1).</figcaption></figure>
+      <figure><span style="background-image: url(portadas/b2-1.jpg)"></span><figcaption><b>Ediciones B, 1992-93.</b> Recuadro rojo con Mortadelo al lado.</figcaption></figure>
+      <figure><span style="background-image: url(portadas/b3-9.jpg)"></span><figcaption><b>Ediciones B y Bruguera, 1993-2024.</b> Mortadelo metido en la O. Número y, a menudo, precio encima.</figcaption></figure>
+    </div>
+
+    <h2>2. Etapa 1993-2024: relieve y precio</h2>
+    <p>Pasa el dedo por la portada. <b>Con relieve</b> (gofrado), se imprimió entre 1993 y 1998. <b>Lisa</b>, de 1999 en adelante. Depende de cuándo se imprimió, no del número de edición. El último con relieve fue el n.º 143, así que uno liso del 1 al 143 es una reedición.</p>
+    <table>
+      <thead><tr><th scope="col">Precio en portada</th><th scope="col">Impreso, más o menos, en</th><th scope="col">Relieve</th></tr></thead>
+      <tbody>
+        <tr><td>350 pts</td><td>1993 a principios de 1995</td><td>Sí</td></tr>
+        <tr><td>395 pts</td><td>1995 a 1998 (y el n.º 144, de enero de 1999, ya liso)</td><td>Sí</td></tr>
+        <tr><td>425 pts</td><td>1999 a 2001</td><td>No</td></tr>
+        <tr><td>2,75 €</td><td>2002 a 2005</td><td>No</td></tr>
+        <tr><td>3,50 €</td><td>2006 a 2007</td><td>No</td></tr>
+        <tr><td>4 €</td><td>2008 a 2015</td><td>No</td></tr>
+        <tr><td>4,90 € o más</td><td>Desde 2017</td><td>No</td></tr>
+      </tbody>
+    </table>
+    <p>Ojo con las pegatinas: tapan el precio original. La edición exacta suele venir en los créditos, en el interior de la contraportada.</p>
+
+    <h2>3. Bruguera, 1971-86: ¿es primera edición?</h2>
+    <ul>
+      <li><b>Contraportada:</b> las reediciones suelen decirlo («5ª edición»).</li>
+      <li><b>Lomo:</b> las primeras ediciones llevan el número en el lomo hasta el n.º 126 (mayo de 1977). Después va en la contraportada, arriba a la derecha.</li>
+      <li><b>Precio:</b> 40 pts en las primeras ediciones hasta el n.º 101. Uno de esos números con otro precio es una reedición, o lleva el precio cambiado con pegatina.</li>
+      <li><b>Páginas de historietas:</b> en las primeras ediciones, 78 hasta el n.º 110, 70 del 111 al 194 y 62 después, con alguna excepción. Las reediciones fueron perdiendo historietas del final.</li>
+    </ul>
+
+    <h2>4. Ediciones B, 1987-92</h2>
+    <ul>
+      <li><b>El número, como 111-M.1:</b> el primero es el de Bruguera si llega hasta 316 (con excepciones); la M es de Mortadelo y Filemón, y el último es el orden de salida.</li>
+      <li><b>Lomo:</b> rojo hasta septiembre de 1987, después verde o blanco azulado, y rojo otra vez desde marzo de 1991.</li>
+      <li><b>Sin ISBN y con el interior de las cubiertas en blanco:</b> es de 1987, probablemente un sobrante de Bruguera con cubierta nueva.</li>
+      <li><b>«5ª edición» en uno de 1987:</b> cuenta las de Bruguera; es la primera de Ediciones B.</li>
+      <li><b>«1ª reimpresión»:</b> equivale casi siempre a una segunda edición.</li>
+    </ul>
+
+    <h2>De dónde sale</h2>
+    <ul>
+      <li><a href="https://www.tebeosfera.com/colecciones/mortadelo_y_filemon_1993_b_bruguera_-ole-.html" target="_blank" rel="noopener">Tebeosfera, 1993-2024</a>: el relieve. La tabla de precios está sacada de 251 de sus fichas, con fechas aproximadas.</li>
+      <li><a href="https://tebeosfera.com/colecciones/ole_1971_bruguera.html" target="_blank" rel="noopener">Tebeosfera, Bruguera 1971-86</a> y <a href="https://tebeosfera.com/colecciones/ole_1987_b.html" target="_blank" rel="noopener">Ediciones B 1987-92</a>.</li>
+      <li><a href="https://mortadelo-filemon.es/cmsadm/filemanager/files/Archivos%20Secretos/PDFs/OLEB1_Just_Cortes.pdf" target="_blank" rel="noopener">Estudio de Just Cortés sobre 1987-92 (PDF)</a>: lomos, ISBN y numeración.</li>
+      <li>Los logos, comparando portadas de este catálogo. La portada que se ve en cada ficha puede ser de otra edición que la vuestra.</li>
+    </ul>
+  </article>
+</template>
+
+<script type="module">
+import { ASPECTOS, NIVELES, ESCALA, nota, grado } from './nota.js';
+import { cuentaLote } from './lotes.js';
+
+// Publicado en GitHub no hay servidor que guarde: allí solo se consulta.
+const CONSULTA = !['localhost', '127.0.0.1'].includes(location.hostname);
+// \u2011 es un guion que no parte los años en dos líneas en el móvil.
+const EDITORIALES = {
+  'Bruguera': { bru: 'Bruguera, 1971\u201186' },
+  'Ediciones B': { b1: '1ª etapa, 1987\u201192', b2: '2ª etapa, 1992\u201193', b3: '3ª etapa, 1993\u20112024' },
+};
+const TAPAS = { dura: 'En tapa dura', blanda: 'En tapa blanda', ambas: 'En tapa dura y en tapa blanda', otras: 'Encuadernación sin indicar' };
+const TIRADAS = ['1ª edición', '2ª edición', '3ª edición', '4ª edición', '5ª edición', '6ª edición o posterior', 'Reimpresión'];
+const OTRAS = { id: 'otras-ediciones' };
+const LOTES = { id: 'lotes' };
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; };
+const plano = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const pedir = async (url, opciones) => { const r = await fetch(url, opciones); if (!r.ok) throw new Error(r.status); return r.json(); };
+const avisar = texto => { $('aviso').textContent = texto; $('aviso').hidden = !texto; };
+
+let catalogo, datos, col = 'b3', lote = '', cola = Promise.resolve();
+const ficha = t => datos[t.id] ?? {};
+const valoracion = t => { const f = ficha(t), n = nota(f.estado); return f.manual || (n === null ? '' : grado(n)); };
+
+async function guardar(t, cambios) {
+  const antes = datos[t.id];
+  datos[t.id] = { ...antes, ...cambios };
+  try {
+    const body = JSON.stringify(datos[t.id]);
+    // En fila: el servidor atiende en paralelo y dos clics seguidos podrían guardarse al revés.
+    await (cola = cola.catch(() => {}).then(() => pedir(`/api/datos/${t.id}`, { method: 'PUT', body })));
+    avisar('');
+  } catch {
+    datos[t.id] = antes;
+    avisar('No se ha podido guardar el último cambio. Comprueba que la ventana negra del catálogo sigue abierta y repítelo.');
+  }
+  if (catalogo.includes(t)) refrescar(t);
+  pestanas();
+}
+
+// En los lotes, marcar un tebeo cambia también las sumas.
+const refrescar = t => col === 'lotes' ? pintar() : $(t.id)?.replaceWith(tarjeta(t));
+
+function cubierta(t, version = '') {
+  const caja = el('span', { className: 'cubierta' });
+  const img = el('img', { src: `portadas/${t.id}.jpg${version}`, alt: '', loading: 'lazy' });
+  img.onerror = () => caja.replaceChildren('Sin portada');
+  caja.append(img);
+  return caja;
+}
+
+function botonTener(t, alCambiar) {
+  const b = el('button', { type: 'button', className: 'tener', disabled: CONSULTA, textContent: `${ficha(t).tengo ? '☑' : '☐'} Sile!` });
+  b.setAttribute('aria-pressed', !!ficha(t).tengo);
+  b.setAttribute('aria-label', `Sile! N.º ${t.num} ${t.titulo}`);
+  b.onclick = async () => { await guardar(t, { tengo: !ficha(t).tengo }); alCambiar(); };
+  return b;
+}
+
+const lotes = () => ficha(LOTES).lotes ?? [];
+const elegido = () => lotes().find(l => l.id === lote);
+const guardarLote = cambios => guardar(LOTES, { lotes: lotes().map(l => l.id === lote ? { ...l, ...cambios } : l) });
+
+function botonLote(t, alCambiar) {
+  if (!elegido()) return [];
+  const dentro = elegido().tebeos.includes(t.id);
+  const b = el('button', { type: 'button', className: 'tener en-lote', textContent: `${dentro ? '☑' : '☐'} ${elegido().nombre}` });
+  b.setAttribute('aria-pressed', dentro);
+  b.setAttribute('aria-label', `Lote ${elegido().nombre}: N.º ${t.num} ${t.titulo}`);
+  b.onclick = async () => {
+    const otros = elegido().tebeos.filter(id => id !== t.id);
+    await guardarLote({ tebeos: dentro ? otros : [...otros, t.id] });
+    refrescar(t);
+    alCambiar();
+  };
+  return [b];
+}
+
+const estrella = t => t.raro ? [el('span', { className: 'estrella', textContent: '★ Raro', title: t.raro })] : [];
+
+// Un Olé! del catálogo llega como [id, texto] y comparte su «Sile!»; el resto de libros llega como texto.
+function marcarEdicion(e) {
+  const ole = Array.isArray(e) && catalogo.find(t => t.id === e[0]);
+  const libros = () => ficha(OTRAS).otras ?? [];
+  const casilla = el('input', { type: 'checkbox', disabled: CONSULTA, checked: ole ? !!ficha(ole).tengo : libros().includes(e) });
+  casilla.onchange = async () => {
+    const si = casilla.checked;
+    await guardar(ole || OTRAS, ole ? { tengo: si } : { otras: [...libros().filter(x => x !== e), ...(si ? [e] : [])] });
+    casilla.checked = ole ? !!ficha(ole).tengo : libros().includes(e);
+  };
+  return el('label', {}, casilla, el('span', { textContent: ole ? e[1] : e }));
+}
+
+const euros = n => n.toLocaleString('es', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 });
+function precio({ precio: p }) {
+  if (!p) return 'Precio medio: sin anuncios suficientes';
+  const base = `anuncios de Todocolección, ${p.fecha}`;
+  return p.medio ? `Precio medio: ${euros(p.medio)} (casi todos entre ${euros(p.de)} y ${euros(p.a)}; ${p.n} ${base})`
+    : `Precio: ${p.de === p.a ? euros(p.de) : `${euros(p.de)} a ${euros(p.a)}`} (solo ${p.n} ${p.n === 1 ? base.replace('anuncios', 'anuncio') : base})`;
+}
+
+function otrasEdiciones(t) {
+  const intro = t.historieta ? `Dónde más se publicó «${t.historieta}»:`
+    : t.cortas ? 'Recopila historietas cortas. Otros Olé! con casi el mismo contenido:' : '';
+  return el('details', { open: innerWidth > 700 }, el('summary', { textContent: CONSULTA ? 'Otras ediciones' : 'Otras ediciones: marca las que tenemos' }),
+    ...(t.ediciones ? [el('p', { textContent: intro }), ...Object.entries(t.ediciones).flatMap(([tapa, lista]) =>
+      [el('h3', { textContent: TAPAS[tapa] }), el('ul', {}, ...lista.map(e => el('li', {}, marcarEdicion(e))))])]
+      : [el('p', { textContent: t.cortas ? 'Recopila historietas cortas y ningún otro Olé! tiene casi el mismo contenido.' : 'Sin datos de otras ediciones.' })]));
+}
+
+function tarjeta(t) {
+  const abrir = el('button', { type: 'button', className: 'abrir', onclick: () => abrirFicha(t) }, cubierta(t),
+    el('span', { className: 'num' }, `N.º ${t.num}`, ...estrella(t), el('i', { textContent: ficha(t).tengo ? valoracion(t) : '' })),
+    el('span', { className: 'tit', textContent: t.titulo || 'Sin título en portada' }),
+    ...(t.precio?.medio ? [el('span', { className: 'precio', textContent: euros(t.precio.medio), title: precio(t) })] : []));
+  return el('article', { id: t.id, className: `tebeo ${ficha(t).tengo ? '' : 'falta'} ${t.raro ? 'raro' : ''}` }, abrir,
+    botonTener(t, () => $(t.id)?.querySelector('.tener').focus()), ...botonLote(t, () => $(t.id)?.querySelector('.en-lote').focus()));
+}
+
+function filaLote(l) {
+  const { tebeos, faltan, sinPrecio, valor } = cuentaLote(l, catalogo, datos), ahorro = valor - l.precio;
+  const b = el('button', { type: 'button', className: 'fila', onclick: () => { lote = lote === l.id ? '' : l.id; pintar(); } },
+    el('strong', { textContent: l.nombre }),
+    el('span', { textContent: `${tebeos.length} ${tebeos.length === 1 ? 'tebeo' : 'tebeos'}, no tenemos ${faltan}` }),
+    el('span', { textContent: l.precio ? `Precio del lote: ${euros(l.precio)}` : 'Sin precio puesto' }),
+    el('span', { textContent: `Valor medio de los que no tenemos: ${euros(valor)}${sinPrecio ? ` (${sinPrecio} sin precio medio, no ${sinPrecio === 1 ? 'suma' : 'suman'})` : ''}` }),
+    ...(l.precio && tebeos.length ? [el('span', { className: ahorro < 0 ? 'caro' : 'ahorro', textContent: `${euros(Math.abs(ahorro))} ${ahorro < 0 ? 'más' : 'menos'} que sueltos` })] : []));
+  b.setAttribute('aria-expanded', l.id === lote);
+  return b;
+}
+
+function editarLote(l) {
+  // Solo se cambia la fila: repintar todo quitaría el foco del campo siguiente.
+  const cambiar = async cambios => { await guardarLote(cambios); document.querySelector('.fila[aria-expanded=true]')?.replaceWith(filaLote(elegido())); };
+  return el('div', { className: 'editar' },
+    el('label', {}, 'Nombre', el('input', { value: l.nombre, required: true, onchange: e => e.target.reportValidity() && cambiar({ nombre: e.target.value }) })),
+    el('label', {}, 'Precio (€)', el('input', { type: 'number', min: 0, max: 99999, step: .01, value: l.precio || '', onchange: e => e.target.reportValidity() && cambiar({ precio: +e.target.value }) })),
+    el('button', { type: 'button', textContent: 'Añadir tebeos', onclick: () => { col = 'b3'; pestanas(); pintar(); } }),
+    el('button', { type: 'button', textContent: 'Borrar lote', onclick: async () => {
+      if (!confirm(`¿Borrar el lote «${elegido().nombre}»? Los tebeos siguen en el catálogo.`)) return;
+      await guardar(LOTES, { lotes: lotes().filter(x => x.id !== l.id) });
+      pintar();
+    } }));
+}
+
+function pintarGuia() {
+  $('cuenta').textContent = '';
+  $('rejilla').replaceChildren($('guia').content.cloneNode(true));
+}
+
+function pintarLotes() {
+  $('cuenta').textContent = `${lotes().length} ${lotes().length === 1 ? 'lote' : 'lotes'}`;
+  $('rejilla').replaceChildren(
+    el('button', { type: 'button', className: 'nuevo', textContent: '+ Nuevo lote', onclick: async () => {
+      const l = { id: crypto.randomUUID(), nombre: `Lote ${lotes().length + 1}`, precio: 0, tebeos: [] };
+      await guardar(LOTES, { lotes: [...lotes(), l] });
+      lote = l.id;
+      pintar();
+      document.querySelector('.editar input')?.select();
+    } }),
+    ...lotes().flatMap(l => l.id !== lote ? [filaLote(l)] : [filaLote(l), editarLote(l),
+      ...(l.tebeos.length ? cuentaLote(l, catalogo, datos).tebeos.map(tarjeta) : [el('p', { className: 'vacio', textContent: 'Lote vacío. Pulsa «Añadir tebeos» y marca los que trae.' })])]));
+}
+
+function pestanas() {
+  const cuenta = ids => {
+    const suyos = catalogo.filter(t => ids.includes(t.col));
+    return el('small', { textContent: `${suyos.filter(t => ficha(t).tengo).length}/${suyos.length}` });
+  };
+  const boton = (id, ...texto) => {
+    const b = el('button', { type: 'button', onclick: () => { col = id; pestanas(); pintar(); } }, ...texto);
+    b.setAttribute('aria-pressed', id === col);
+    return b;
+  };
+  $('pestanas').replaceChildren(...Object.entries(EDITORIALES).map(([editorial, colecciones]) => {
+    const ids = Object.keys(colecciones);
+    return el('div', { className: 'botones' }, ...(ids.length > 1 ? [el('h2', {}, `${editorial} `, cuenta(ids))] : []),
+      ...ids.map(id => boton(id, `${colecciones[id]} `, cuenta([id]))));
+  }), el('div', { className: 'botones' }, ...(CONSULTA ? [] : [boton('lotes', 'Lotes ', el('small', { textContent: lotes().length }))]), boton('guia', 'Guía')));
+}
+
+function pintar() {
+  const aparte = { lotes: pintarLotes, guia: pintarGuia }[col];
+  $('buscar').hidden = $('filtro').hidden = !!aparte;
+  $('lote').hidden = !!aparte || !lotes().length;
+  $('lote').replaceChildren(el('option', { value: '', textContent: 'Añadir a un lote…' }), ...lotes().map(l => el('option', { value: l.id, textContent: `Añadir a: ${l.nombre}` })));
+  $('lote').value = elegido() ? lote : '';
+  if (aparte) return aparte();
+  const q = plano($('buscar').value.trim()), f = $('filtro').value;
+  const lista = catalogo.filter(t => t.col === col && (!f || (f === 'raro' ? t.raro : !!ficha(t).tengo === (f === 'tengo')))
+    && (!q || plano(t.titulo).includes(q) || plano(t.num).startsWith(q)));
+  $('cuenta').textContent = `${lista.length} tebeos`;
+  $('rejilla').replaceChildren(...(lista.length ? lista.map(tarjeta) : [el('p', { className: 'vacio', textContent: f === 'raro' && !q ? 'No hay raros señalados en esta colección.' : 'Ningún tebeo coincide con la búsqueda.' })]));
+}
+
+async function subirPortada(t, archivo) {
+  try {
+    const mapa = await createImageBitmap(archivo);
+    const escala = Math.min(1, 700 / Math.max(mapa.width, mapa.height));
+    const lienzo = el('canvas', { width: mapa.width * escala, height: mapa.height * escala });
+    lienzo.getContext('2d').drawImage(mapa, 0, 0, lienzo.width, lienzo.height);
+    const jpg = await new Promise(ok => lienzo.toBlob(ok, 'image/jpeg', .85));
+    await pedir(`/api/portada/${t.id}`, { method: 'PUT', body: jpg });
+    await fetch(`portadas/${t.id}.jpg`, { cache: 'reload' });
+    refrescar(t);
+    abrirFicha(t);
+  } catch {
+    alert('No se ha podido usar esa imagen. Prueba con una foto en JPG o PNG.');
+  }
+}
+
+function abrirFicha(t) {
+  const d = $('dialogo');
+  const resumen = el('strong');
+  const resumir = () => {
+    const estado = ficha(t).estado ?? {}, n = nota(estado), hechos = Object.keys(estado).length;
+    resumen.textContent = n === null ? 'Sin puntuar' : `${grado(n)} (${n.toLocaleString('es')}/10)${hechos < ASPECTOS.length ? `, provisional: ${hechos} de ${ASPECTOS.length}` : ''}`;
+  };
+  const aspectos = ASPECTOS.map(a => el('fieldset', {},
+    el('legend', {}, a.nombre, el('small', { textContent: a.ayuda })),
+    el('div', { className: 'niveles' }, ...NIVELES.map((nombre, i) => el('label', {},
+      el('input', { type: 'radio', name: a.id, checked: ficha(t).estado?.[a.id] === i,
+        onchange: async () => { await guardar(t, { estado: { ...ficha(t).estado, [a.id]: i } }); resumir(); } }), nombre)))));
+  const manual = el('select', { onchange: e => guardar(t, { manual: e.target.value }) },
+    el('option', { value: '', textContent: 'Usar la calculada' }), ...ESCALA.map(([, g]) => el('option', { value: g, textContent: g })));
+  manual.value = ficha(t).manual ?? '';
+  const izquierda = el('div', { className: t.raro ? 'raro' : '' }, cubierta(t, `?${Date.now()}`), botonTener(t, () => { abrirFicha(t); d.querySelector('.tener').focus(); }),
+    ...botonLote(t, () => { abrirFicha(t); d.querySelector('.en-lote').focus(); }));
+  if (!t.portada && !CONSULTA) izquierda.append(el('label', { className: 'subir' }, 'Poner una foto de la portada',
+    el('input', { type: 'file', accept: 'image/*', onchange: e => e.target.files[0] && subirPortada(t, e.target.files[0]) })));
+  const tirada = el('select', { onchange: e => guardar(t, { edicion: e.target.value }) },
+    el('option', { value: '', textContent: 'Sin indicar' }), ...TIRADAS.map(x => el('option', { value: x, textContent: x })));
+  tirada.value = ficha(t).edicion ?? '';
+  izquierda.append(...(CONSULTA ? [] : [el('label', { className: 'nuestra' }, 'Nuestra edición', tirada)]), otrasEdiciones(t));
+  resumir();
+  d.replaceChildren(
+    el('button', { type: 'button', className: 'cerrar', textContent: 'Cerrar', onclick: () => d.close() }),
+    el('div', { className: 'ficha' }, izquierda, el('div', {},
+      el('h2', { id: 'ficha-titulo', textContent: t.titulo || 'Sin título en portada' }),
+      el('p', { textContent: [`N.º ${t.num}`, ...Object.entries(EDITORIALES).flatMap(([e, c]) => c[t.col] ? [c[t.col].startsWith(e) ? '' : e, c[t.col]] : []), t.anio && `Publicado en ${t.anio}`].filter(Boolean).join(' · ') }),
+      el('p', { textContent: ['Tapa blanda (rústica)', t.paginas && `${t.paginas} páginas`, t.medidas, t.isbn && `ISBN ${t.isbn}`].filter(Boolean).join(' · ') }),
+      el('p', { textContent: precio(t) }),
+      ...(t.raro ? [el('p', {}, ...estrella(t), ` ${t.raro}`)] : []),
+      ...(CONSULTA ? [el('p', {}, el('strong', { textContent: ficha(t).tengo ? ['☑ Lo tenemos', ficha(t).edicion, valoracion(t)].filter(Boolean).join(' · ') : '☐ Nos falta' }))] : [...aspectos,
+      el('div', { className: 'global' }, resumen, el('label', {}, 'Nota final: ', manual)),
+      el('label', {}, 'Notas', el('textarea', { value: ficha(t).notas ?? '', placeholder: 'Edición, dónde se compró, defectos concretos…', onchange: e => guardar(t, { notas: e.target.value }) }))]))));
+  if (!d.open) d.showModal();
+}
+
+$('buscar').oninput = $('filtro').onchange = pintar;
+$('lote').onchange = e => { lote = e.target.value; pintar(); };
+// Con llaves: si devolviera false, el navegador anularía el clic en los niveles.
+$('dialogo').onclick = e => { if (e.target === $('dialogo')) $('dialogo').close(); };
+try {
+  [catalogo, datos] = await Promise.all([pedir('catalogo.json'), pedir(CONSULTA ? 'publico.json' : '/api/datos')]);
+  if (CONSULTA) $('version').textContent += ' · solo consulta';
+  pestanas();
+  pintar();
+} catch {
+  avisar(CONSULTA ? 'No se ha podido cargar el catálogo. Comprueba la conexión y recarga la página.' : 'No se ha podido cargar el catálogo. Ábrelo con «abrir.bat».');
+}
+</script>
+</body>
+</html>

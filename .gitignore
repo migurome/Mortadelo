@@ -1,0 +1,9 @@
+# Datos personales: nunca al repositorio (los lotes llevan nombres de vendedores)
+datos.json
+datos.bak
+copias/
+*.tmp
+# Solo en la rama gh-pages, que no guarda historial: los sube publicar.py
+web/publico.json
+web/portadas/
+__pycache__/
