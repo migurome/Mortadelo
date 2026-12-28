@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" fill="#c8181e"/>
+  <path d="M64 22c29 0 48 16 48 37S93 96 64 96c-4 0-8 0-12-1L34 112l3-22C24 83 16 72 16 59c0-21 19-37 48-37z" fill="#fff8e3" stroke="#1b1b1f" stroke-width="4.5" stroke-linejoin="round"/>
+  <text x="64" y="73" font-family="Segoe UI Black, Segoe UI, sans-serif" font-weight="900" text-anchor="middle" stroke-linejoin="round" paint-order="stroke" font-size="38" fill="#c8181e" stroke="#1b1b1f" stroke-width="0">Olé!</text>
+</svg>

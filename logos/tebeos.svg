@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" fill="#ffd21f"/>
+  <g stroke="#1b1b1f" stroke-width="4" stroke-linejoin="round">
+    <rect x="33" y="27" width="50" height="70" rx="3" fill="#1c7a3d" transform="rotate(-14 58 62)"/>
+    <rect x="39" y="27" width="50" height="70" rx="3" fill="#fff8e3" transform="rotate(-4 64 62)"/>
+    <rect x="45" y="29" width="50" height="70" rx="3" fill="#c8181e" transform="rotate(7 70 64)"/>
+  </g>
+  <text x="69" y="71" font-family="Segoe UI Black, Segoe UI, sans-serif" font-weight="900" text-anchor="middle" stroke-linejoin="round" paint-order="stroke" font-size="21" fill="#fff" stroke="#1b1b1f" stroke-width="4" transform="rotate(7 70 64)">Olé!</text>
+</svg>
